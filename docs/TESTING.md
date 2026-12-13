@@ -13,11 +13,11 @@ sin commit. Los comandos se ejecutan desde la raíz del repositorio salvo que se
 | Compilación de desarrollo | `cargo build -p katia-app` | Exit 0, perfil `dev`, 12.42 s |
 | Arranque de la aplicación | `timeout 20 ./target/debug/katia` | Exit 124 (sigue en marcha a los 20 s; `timeout` la detiene). stderr vacío |
 | Tipos TypeScript | `cd frontend && npx tsc --noEmit` | Exit 0 |
-| Pruebas frontend | `cd frontend && npx vitest run` | Exit 0: 14 ficheros, 43 pruebas pasadas |
+| Pruebas frontend | `cd frontend && npx vitest run` | Exit 0: 17 ficheros, 54 pruebas pasadas |
 | Lint frontend | `cd frontend && npm run lint` | Exit 0 (`eslint .`) |
 | Formato frontend | `cd frontend && npm run format:check` | Exit 0 (Prettier) |
 | Compilación frontend | `cd frontend && npm run build` | Exit 0 (`tsc --noEmit && vite build`); también ejecutada dentro del build de release |
-| Compilación de producción sin empaquetar | ver abajo | Exit 0, 6 min 03 s, `target/release/katia` (44 MB) |
+| Compilación de producción y empaquetado | `npm run tauri build` | Exit 0, 3 min 47 s; `.deb`, `.rpm`, `.AppImage` y paquete pacman |
 
 Detalles:
 
@@ -81,25 +81,29 @@ cargo run -p katia-app                   # aplicación en modo desarrollo (usa e
 timeout 20 ./target/debug/katia          # arranque de 20 s para comprobar que no falla al iniciar
 ```
 
-### Compilación de producción sin empaquetar
+### Compilación de producción y empaquetado
 
-El comando `tauri build --no-bundle` existe en la CLI (`frontend/node_modules/.bin/tauri build --help`). Desde la
-raíz del repositorio no hay `package.json`, así que `npx tauri` no encuentra la CLI local y intentaría descargarla.
+La raíz del repositorio tiene un `package.json` con la CLI de Tauri y `beforeBuildCommand` usa un `cwd` explícito
+hacia `frontend/`, así que el build funciona desde la raíz sin overrides.
+
+```bash
+npm ci
+npm ci --prefix frontend
+npm run tauri build
+```
 
 Resultado del 2026-12-13:
 
-- `frontend/node_modules/.bin/tauri build --no-bundle`: **Exit 1**. La CLI ejecuta `beforeBuildCommand`
-  (`npm run build --prefix frontend`, definido en `src-tauri/tauri.conf.json`) desde `frontend/`, así que npm busca
-  `frontend/frontend/package.json` (`ENOENT`).
-- Con el mismo comando y un override de configuración: **Exit 0**.
+- `npm run tauri build`: **Exit 0**, 3 min 47 s.
+- `target/release/katia`: 43 MB.
+- `target/release/bundle/deb/KATIA_0.1.0_amd64.deb`: 15.93 MiB.
+- `target/release/bundle/rpm/KATIA-0.1.0-1.x86_64.rpm`: 15.94 MiB.
+- `target/release/bundle/appimage/KATIA_0.1.0_amd64.AppImage`: 121.46 MiB.
+- `target/release/bundle/pacman/KATIA_0.1.0_x86_64.tar.gz`: 15.93 MiB.
 
-```bash
-frontend/node_modules/.bin/tauri build --no-bundle --config '{"build":{"beforeBuildCommand":"npm run build"}}'
-```
-
-Produce `target/release/katia` (44 MB, 6 min 03 s en este equipo). No se ha ejecutado empaquetado: no se han
-descargado herramientas de empaquetado ni se ha generado ningún instalador. Para corregir el fallo sin override,
-ajustar `beforeBuildCommand` en `src-tauri/tauri.conf.json`; no se ha hecho porque ese archivo pertenece a `src-tauri/`.
+`timeout 15 ./target/release/katia` y el AppImage con `--appimage-extract-and-run` arrancaron y registraron
+`base de datos lista`; `timeout` los detuvo a los 15 s. Los instaladores de Windows y macOS se generan en el
+workflow `.github/workflows/release.yml` y aún no se han ejecutado en este equipo.
 
 ## Dependencias del sistema (Linux)
 
@@ -110,4 +114,5 @@ Verificadas con `pkg-config` y `pacman -Qo`: `webkit2gtk-4.1` 2.54.4 (incluye `j
 
 - Pruebas de integración con red, claves reales o binarios externos (las 7 ignoradas).
 - Verificación visual de la interfaz y capturas.
-- Instalador empaquetado.
+- Instaladores de Windows y macOS: se generan en CI y no se han probado localmente.
+- Instaladores sin firma de código: macOS y Windows mostrarán avisos de Gatekeeper/SmartScreen.

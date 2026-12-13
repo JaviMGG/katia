@@ -169,9 +169,9 @@ reutilizarán web y fuentes). Son obligatorias:
 - Migraciones embebidas con `sqlx::migrate!("../../migrations")`, resuelto desde el manifiesto de
   `crates/katia-database`. Cada migración nueva requiere recompilar el crate.
 - Marcas temporales en texto UTC de anchura fija (`katia-database::time_text`), ordenables.
-- Secretos: nunca en la base de datos. Las claves viven en el almacén del sistema
-  (`katia-core::secrets`, keyring-core con Secret Service en Linux). La base de datos solo guarda
-  el nombre de la entrada (`secret_ref`).
+- Secretos: nunca en la base de datos. Las claves viven en el almacén nativo del sistema
+  (`katia-core::secrets`, keyring-core con Secret Service en Linux, Credential Manager en Windows
+  y Keychain en macOS). La base de datos solo guarda el nombre de la entrada (`secret_ref`).
 
 ## Enrutado
 
@@ -183,7 +183,8 @@ las rutas basadas en historial devolverían 404 al recargar.
 - `typescript` fijado a 6.0.3: `typescript-eslint` 8.75 admite `<6.1.0`. TypeScript 7 queda pendiente
   hasta que el linter lo admita.
 - `keyring-core` 1.1.0 con `zbus-secret-service-keyring-store` 1.0.1 (`rt-tokio-crypto-rust`) en
-  Linux. `keyring` 4 exige instalar un almacén por defecto; no funciona sin él.
+  Linux, `windows-native-keyring-store` 1.1.0 en Windows y `apple-native-keyring-store` 1.0.3
+  (feature `keychain`) en macOS. `keyring` 4 exige instalar un almacén por defecto; no funciona sin él.
 - `tauri` 2.13.1 (línea 2.x). La 3.0 existe solo en alfa.
 - CSP: `default-src 'self'`, sin scripts remotos, `connect-src 'self' ipc: http://ipc.localhost`,
   sin fuentes remotas.

@@ -51,7 +51,8 @@ Tres funciones de inteligencia:
 | Sistema multiagente | Herramientas locales sin IA | Según las herramientas usadas | Solo si usa IA |
 
 `offline_mode` en los ajustes bloquea todas las peticiones de red. Las claves de API se guardan solo en el
-almacén del sistema (Secret Service en Linux), nunca en la base de datos ni en archivos.
+almacén nativo del sistema (Secret Service en Linux, Credential Manager en Windows, Keychain en macOS),
+nunca en la base de datos ni en archivos.
 
 ## Requisitos
 
@@ -61,8 +62,21 @@ almacén del sistema (Secret Service en Linux), nunca en la base de datos ni en 
   `webkit2gtk-4.1`, `javascriptcoregtk-4.1` y `libsoup-3.0`.
 - Linux, Arch Linux: paquetes `webkit2gtk-4.1` (incluye `javascriptcoregtk-4.1`) y `libsoup3` (proporciona `libsoup-3.0`).
   Los nombres de paquetes para Debian y Ubuntu no se han verificado; consulta la guía de Tauri para tu distribución.
-- Secretos: un proveedor de Secret Service activo (GNOME Keyring o KWallet con `org.freedesktop.secrets`).
+- Secretos: almacén nativo del sistema. En Linux, un proveedor de Secret Service activo (GNOME Keyring o
+  KWallet con `org.freedesktop.secrets`); en Windows, Credential Manager; en macOS, Keychain.
 - Opcional: `yara` en el `PATH` (laboratorio de malware) y ClamAV (análisis de archivos).
+
+## Descarga e instalación
+
+La primera versión se publica en [GitHub Releases](https://github.com/JaviMGG/katia/releases):
+
+- **Linux**: `.AppImage` (portable), `.deb` y `.rpm`.
+- **Windows**: instalador NSIS (`.exe`) y paquete `.msi`.
+- **macOS**: `.dmg` para Apple Silicon y para Intel.
+
+Los instaladores de esta primera versión no están firmados. En macOS, abre la aplicación con clic derecho →
+«Abrir» la primera vez; en Windows, SmartScreen puede pedir confirmación. Los datos y la base de datos se
+guardan en el directorio de datos de la aplicación; no se envían a servidores propios.
 
 ## Desarrollo
 
@@ -87,18 +101,20 @@ claves o binarios externos) están en [docs/TESTING.md](docs/TESTING.md).
 ## Compilación
 
 ```bash
-cd frontend && npm run build && cd ..          # comprueba TypeScript y genera frontend/dist
+npm ci                                         # CLI de Tauri para la raíz
+npm ci --prefix frontend                       # dependencias del frontend
 cargo build -p katia-app                       # binario de depuración: target/debug/katia
 ```
 
-Compilación de producción sin empaquetar (desde la raíz; la CLI local está en `frontend/node_modules`, y el override
-evita que la CLI ejecute `npm run build --prefix frontend` desde `frontend/`, ver `docs/TESTING.md`):
+Compilación de producción e instaladores (desde la raíz):
 
 ```bash
-frontend/node_modules/.bin/tauri build --no-bundle --config '{"build":{"beforeBuildCommand":"npm run build"}}'
+npm run tauri build                           # binario release + instaladores en target/release/bundle
+npm run tauri build -- --no-bundle            # solo binario release: target/release/katia
 ```
 
-El empaquetado (instaladores) no está verificado; ver `docs/LIMITATIONS.md`.
+El hook `beforeBuildCommand` de `src-tauri/tauri.conf.json` ejecuta `npm run build` en `frontend/`. Para
+instalar en Linux sin empaquetar también está `scripts/install-local.sh`.
 
 ## Configuración
 

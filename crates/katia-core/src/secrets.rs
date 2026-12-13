@@ -3,10 +3,12 @@
 //!
 //! Backends: `keyring-core` with the platform store installed by [`install_default_store`].
 //! Linux: freedesktop Secret Service over D-Bus (`org.freedesktop.secrets`, provided by
-//! GNOME Keyring or KWallet). Other platforms return `Unavailable` until their store is added.
+//! GNOME Keyring or KWallet). Windows: Credential Manager. macOS: Keychain.
+//! Unsupported platforms return `Unavailable`.
 //! Blocking calls: run them with `spawn_blocking` from async code.
 
 use std::fmt;
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 use std::sync::Arc;
 
 use keyring_core::CredentialStore;
@@ -23,8 +25,26 @@ pub fn install_default_store() -> KatiaResult<()> {
     Ok(())
 }
 
+/// Installs the Windows Credential Manager store as the process default.
+#[cfg(target_os = "windows")]
+pub fn install_default_store() -> KatiaResult<()> {
+    let store: Arc<CredentialStore> =
+        windows_native_keyring_store::Store::new().map_err(|_| KatiaError::Secret)?;
+    keyring_core::set_default_store(store);
+    Ok(())
+}
+
+/// Installs the macOS Keychain store as the process default.
+#[cfg(target_os = "macos")]
+pub fn install_default_store() -> KatiaResult<()> {
+    let store: Arc<CredentialStore> =
+        apple_native_keyring_store::keychain::Store::new().map_err(|_| KatiaError::Secret)?;
+    keyring_core::set_default_store(store);
+    Ok(())
+}
+
 /// Installs the platform credential store as the process default. Call once at startup.
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 pub fn install_default_store() -> KatiaResult<()> {
     Err(KatiaError::Unavailable(
         "almacén de secretos no implementado para esta plataforma".to_string(),

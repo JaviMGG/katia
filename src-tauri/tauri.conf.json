@@ -4,9 +4,16 @@
   "version": "0.1.0",
   "identifier": "dev.katia.desktop",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": {
+      "script": "npm run dev",
+      "cwd": "../frontend",
+      "wait": false
+    },
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": {
+      "script": "npm run build",
+      "cwd": "../frontend"
+    },
     "frontendDist": "../frontend/dist"
   },
   "app": {
@@ -36,6 +43,14 @@
       "icons/icon.icns",
       "icons/icon.ico",
       "icons/icon.png"
-    ]
+    ],
+    "publisher": "JaviMGG",
+    "copyright": "© 2026 JaviMGG",
+    "category": "Utility",
+    "shortDescription": "Plataforma local de inteligencia de ciberseguridad",
+    "longDescription": "Herramientas de seguridad personal e investigación defensiva que se ejecutan en el equipo, sin servidores propios.",
+    "homepage": "https://github.com/JaviMGG/katia",
+    "license": "MIT",
+    "licenseFile": "../LICENSE"
   }
 }
