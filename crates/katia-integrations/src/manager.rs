@@ -129,7 +129,19 @@ impl SourceManager {
         let row = store::load_row(&self.pool, meta.id)
             .await?
             .unwrap_or_else(|| default_row(meta.id, meta.kind));
-        let has_key = self.key_present(meta.id).await?;
+        // Listing sources must not fail because the secret store is temporarily unreachable:
+        // treat a keyring error as "no key configured" so the rest of the panel still loads.
+        let has_key = match self.key_present(meta.id).await {
+            Ok(present) => present,
+            Err(error) => {
+                tracing::warn!(
+                    source = meta.id,
+                    ?error,
+                    "no se pudo consultar el almacén de secretos; se asume que no hay clave"
+                );
+                false
+            }
+        };
         let (configured, local_entries) = match meta.kind {
             SourceKind::Local => {
                 let count = store::local_entry_count(&self.pool).await?;

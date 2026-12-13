@@ -235,3 +235,35 @@ async fn generic_source_rejects_invalid_configuration() {
         .await;
     assert!(matches!(result, Err(KatiaError::InvalidInput(_))));
 }
+
+/// A secret store that is always unreachable, like a desktop without a Secret Service.
+struct BrokenSecrets;
+
+impl SecretStore for BrokenSecrets {
+    fn store(&self, _key: &SecretKey, _secret: &Secret) -> katia_core::KatiaResult<()> {
+        Err(KatiaError::Secret)
+    }
+    fn load(&self, _key: &SecretKey) -> katia_core::KatiaResult<Option<Secret>> {
+        Err(KatiaError::Secret)
+    }
+    fn delete(&self, _key: &SecretKey) -> katia_core::KatiaResult<()> {
+        Err(KatiaError::Secret)
+    }
+}
+
+#[tokio::test]
+async fn listing_sources_survives_an_unavailable_secret_store() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let db = Database::open(&dir.path().join("test.sqlite3"))
+        .await
+        .expect("db");
+    let manager = SourceManager::new(db.pool().clone(), Arc::new(BrokenSecrets));
+
+    let infos = manager.list(true).await.expect("list must not fail");
+    let urlhaus = infos
+        .iter()
+        .find(|info| info.id == "urlhaus")
+        .expect("urlhaus listed");
+    assert!(!urlhaus.has_api_key);
+    assert_eq!(urlhaus.state, SourceState::NotConfigured);
+}

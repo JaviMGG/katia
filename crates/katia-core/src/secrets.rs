@@ -4,51 +4,74 @@
 //! Backends: `keyring-core` with the platform store installed by [`install_default_store`].
 //! Linux: freedesktop Secret Service over D-Bus (`org.freedesktop.secrets`, provided by
 //! GNOME Keyring or KWallet). Windows: Credential Manager. macOS: Keychain.
-//! Unsupported platforms return `Unavailable`.
+//! Unsupported platforms fall back to an in-memory store.
 //! Blocking calls: run them with `spawn_blocking` from async code.
 
 use std::fmt;
-#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 use std::sync::Arc;
 
 use keyring_core::CredentialStore;
 
 use crate::error::{KatiaError, KatiaResult};
 
+/// Installs an in-memory store so the application keeps working when the OS keyring is
+/// unreachable. This is a degraded mode: keys are usable for the session but are lost when
+/// the application exits. It never silently fails; a warning records why it was chosen.
+fn install_memory_store() -> KatiaResult<()> {
+    let store: Arc<CredentialStore> =
+        keyring_core::mock::Store::new().map_err(|_| KatiaError::Secret)?;
+    keyring_core::set_default_store(store);
+    tracing::warn!(
+        "almacén de secretos del sistema no disponible; se usa uno en memoria \
+         (las claves no se conservarán al cerrar la aplicación)"
+    );
+    Ok(())
+}
+
 /// Installs the platform credential store as the process default. Call once at startup,
-/// before any secret is accessed.
+/// before any secret is accessed. Falls back to an in-memory store when the OS keyring
+/// cannot be reached, so a missing keyring never blocks the rest of the application.
 #[cfg(target_os = "linux")]
 pub fn install_default_store() -> KatiaResult<()> {
-    let store: Arc<CredentialStore> =
-        zbus_secret_service_keyring_store::Store::new().map_err(|_| KatiaError::Secret)?;
-    keyring_core::set_default_store(store);
-    Ok(())
+    match zbus_secret_service_keyring_store::Store::new() {
+        Ok(store) => {
+            keyring_core::set_default_store(store);
+            Ok(())
+        }
+        Err(_) => install_memory_store(),
+    }
 }
 
-/// Installs the Windows Credential Manager store as the process default.
+/// Installs the Windows Credential Manager store as the process default, or an in-memory
+/// store if it is unavailable.
 #[cfg(target_os = "windows")]
 pub fn install_default_store() -> KatiaResult<()> {
-    let store: Arc<CredentialStore> =
-        windows_native_keyring_store::Store::new().map_err(|_| KatiaError::Secret)?;
-    keyring_core::set_default_store(store);
-    Ok(())
+    match windows_native_keyring_store::Store::new() {
+        Ok(store) => {
+            keyring_core::set_default_store(store);
+            Ok(())
+        }
+        Err(_) => install_memory_store(),
+    }
 }
 
-/// Installs the macOS Keychain store as the process default.
+/// Installs the macOS Keychain store as the process default, or an in-memory store if it is
+/// unavailable.
 #[cfg(target_os = "macos")]
 pub fn install_default_store() -> KatiaResult<()> {
-    let store: Arc<CredentialStore> =
-        apple_native_keyring_store::keychain::Store::new().map_err(|_| KatiaError::Secret)?;
-    keyring_core::set_default_store(store);
-    Ok(())
+    match apple_native_keyring_store::keychain::Store::new() {
+        Ok(store) => {
+            keyring_core::set_default_store(store);
+            Ok(())
+        }
+        Err(_) => install_memory_store(),
+    }
 }
 
-/// Installs the platform credential store as the process default. Call once at startup.
+/// Installs an in-memory store on platforms without a native credential store.
 #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 pub fn install_default_store() -> KatiaResult<()> {
-    Err(KatiaError::Unavailable(
-        "almacén de secretos no implementado para esta plataforma".to_string(),
-    ))
+    install_memory_store()
 }
 
 /// A secret value. `Debug` is redacted; there is no `Display` and no `Serialize`.
