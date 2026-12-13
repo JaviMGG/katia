@@ -1,0 +1,28 @@
+[package]
+name = "katia-agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "KATIA multi-agent orchestrator: KATIA CORE, eight specialized roles, validated tool calls, run log and controls"
+
+[dependencies]
+async-trait = "0.1.92"
+chrono.workspace = true
+jsonschema = { version = "0.66.0", default-features = false }
+katia-audit = { path = "../katia-audit" }
+katia-core = { path = "../katia-core" }
+katia-ai = { path = "../katia-ai" }
+katia-database = { path = "../katia-database" }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+sqlx.workspace = true
+tokio = { workspace = true, features = ["time", "sync"] }
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }

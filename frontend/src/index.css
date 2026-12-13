@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/* KATIA design tokens. Default palette is KATIA: copper reds over a clean light base.
+ * Contrast: body text (ink, ink-soft, muted) meets WCAG AA on every surface. Accent text uses the
+ * *-soft tokens; solid fills that carry white text use the *-strong tokens (white on them >= 4.5:1). */
+@theme {
+  --color-canvas: #f4f7f8;
+  --color-surface: #ffffff;
+  --color-panel: #eaf0f2;
+  --color-panel-raised: #ffffff;
+  --color-line: #d6e0e4;
+  --color-line-strong: #b8c8cf;
+  --color-ink: #101a1e;
+  --color-ink-soft: #3d4d54;
+  --color-muted: #6f8189;
+  --color-electric: #d63a26;
+  --color-electric-soft: #e85a43;
+  --color-electric-strong: #a62312;
+  --color-violet: #c94a28;
+  --color-violet-soft: #ea7654;
+  --color-violet-strong: #962b11;
+  --color-fuchsia: #1f8f84;
+  --color-danger: #f43f5e;
+  --color-danger-soft: #fb7185;
+  --color-danger-strong: #e11d48;
+  --color-warning: #f59e0b;
+  --color-safe: #14b8a6;
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Type scale: page title 22px, section title 15px semibold, body 14px, meta 12px. */
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.3;
+  --text-section: 0.9375rem;
+  --text-section--line-height: 1.4;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-electric-soft);
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  .surface-glow {
+    background-image:
+      radial-gradient(
+        1200px 600px at 85% -10%,
+        color-mix(in srgb, var(--color-electric) 12%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 500px at -10% 110%,
+        color-mix(in srgb, var(--color-violet) 10%, transparent),
+        transparent 60%
+      );
+  }
+}

@@ -1,0 +1,45 @@
+[package]
+name = "katia-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "KATIA desktop application (Tauri 2 shell and command layer)"
+
+[lib]
+name = "katia_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "katia"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+chrono.workspace = true
+katia-agents = { path = "../crates/katia-agents" }
+katia-ai = { path = "../crates/katia-ai" }
+katia-audit = { path = "../crates/katia-audit" }
+katia-core = { path = "../crates/katia-core" }
+katia-database = { path = "../crates/katia-database" }
+katia-exposure = { path = "../crates/katia-exposure" }
+katia-file-inspector = { path = "../crates/katia-file-inspector" }
+katia-incidents = { path = "../crates/katia-incidents" }
+katia-integrations = { path = "../crates/katia-integrations" }
+katia-link-inspector = { path = "../crates/katia-link-inspector" }
+katia-malware-analysis = { path = "../crates/katia-malware-analysis" }
+katia-phishing = { path = "../crates/katia-phishing" }
+katia-privacy = { path = "../crates/katia-privacy" }
+katia-threat-intel = { path = "../crates/katia-threat-intel" }
+katia-vulnerability = { path = "../crates/katia-vulnerability" }
+katia-web-audit = { path = "../crates/katia-web-audit" }
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tauri-plugin-dialog.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "katia-audit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "KATIA audit trail: event model and append-only sink contract"
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+uuid.workspace = true
+katia-core = { path = "../katia-core" }
+
+[dev-dependencies]
+serde_json.workspace = true

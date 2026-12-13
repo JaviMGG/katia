@@ -1,0 +1,29 @@
+[package]
+name = "katia-ai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "KATIA AI provider layer: Qwen (DashScope OpenAI-compatible), OpenAI, Ollama and compatible endpoints, streaming, limits, redaction and transmission preview"
+
+[dependencies]
+async-trait = "0.1.92"
+chrono.workspace = true
+futures-util = "0.3.34"
+katia-audit = { path = "../katia-audit" }
+katia-core = { path = "../katia-core" }
+katia-database = { path = "../katia-database" }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2", "json", "stream"] }
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["time"] }
+tokio-util.workspace = true
+tracing.workspace = true
+url = "2.5.9"
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["net", "io-util", "rt", "rt-multi-thread", "macros", "time"] }
+tempfile.workspace = true

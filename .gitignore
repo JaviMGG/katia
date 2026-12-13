@@ -1,0 +1,29 @@
+# Rust
+target/
+
+# Frontend
+node_modules/
+frontend/dist/
+*.log
+
+# Local environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+.claude/settings.local.json
+
+# Application data and local databases (never commit samples or analysis data)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+katia-data/
+app-data/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

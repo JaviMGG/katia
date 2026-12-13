@@ -1,0 +1,145 @@
+//! Vulnerability and dependency analyzer commands (area `vuln`, crate `katia-vulnerability`).
+//!
+//! The frontend passes a grant token from `pick_file`, never a path. Arguments use snake_case
+//! keys (`rename_all`) so they match the Rust parameter names in `services/tauri.ts`.
+
+use std::time::Duration;
+
+use katia_audit::{AuditActor, AuditEvent, AuditOutcome, AuditSink};
+use katia_core::jobs::with_timeout;
+use katia_core::permissions::PermissionSet;
+use katia_core::safe_fs::read_bounded;
+use katia_core::tools::authorize;
+use katia_core::{KatiaError, KatiaResult};
+use katia_database::cache::SqliteCache;
+use katia_database::history::{self, HistoryEntry};
+use katia_vulnerability::model::ManifestFormat;
+use katia_vulnerability::osv::{OsvHttp, OsvSource};
+use katia_vulnerability::report;
+use katia_vulnerability::scan::{ScanInput, VulnScanReport, analyze, sha256_hex};
+use katia_vulnerability::store::{self, ScanComparison, ScanSummary};
+use tauri::State;
+
+use crate::state::AppState;
+
+/// Upper bound for one complete scan, including network calls and retries.
+const SCAN_TIMEOUT: Duration = Duration::from_secs(180);
+
+/// Analyzes a dependency file granted by the user and stores the result.
+#[tauri::command(rename_all = "snake_case")]
+pub async fn vuln_scan_file(
+    state: State<'_, AppState>,
+    grant_token: String,
+) -> KatiaResult<VulnScanReport> {
+    let descriptor = katia_vulnerability::tool_descriptor();
+    authorize(&descriptor, &PermissionSet::interactive_user(), false)?;
+
+    let (max_bytes, offline) = {
+        let settings = state.settings.read().await;
+        (settings.max_file_bytes(), settings.offline_mode)
+    };
+    let file = state.grants.resolve(&grant_token, max_bytes)?;
+    let file_name = file.display_name();
+    let format = ManifestFormat::detect(&file_name).ok_or_else(|| {
+        KatiaError::InvalidInput("formato de archivo de dependencias no soportado".to_string())
+    })?;
+    let bytes = read_bounded(&file, max_bytes)?;
+    let file_sha256 = sha256_hex(&bytes);
+    let text = String::from_utf8(bytes)
+        .map_err(|_| KatiaError::InvalidInput("el archivo no es texto UTF-8".to_string()))?;
+
+    let source = OsvSource::new(
+        SqliteCache::new(state.database.pool().clone()),
+        OsvHttp::new()?,
+    );
+    let report = with_timeout(
+        SCAN_TIMEOUT,
+        analyze(
+            &source,
+            ScanInput {
+                file_name: &file_name,
+                format,
+                text: &text,
+                file_sha256,
+                offline,
+            },
+        ),
+    )
+    .await?;
+
+    let pool = state.database.pool();
+    store::save_scan(pool, &report).await?;
+    let entry = HistoryEntry::from_analysis(
+        format!("Dependencias: {}", report.file_name),
+        &report.result,
+        None,
+    )?;
+    history::insert(pool, &entry).await?;
+    state
+        .audit
+        .record(
+            AuditEvent::new(
+                AuditActor::User,
+                "vulnerability.scan",
+                AuditOutcome::Success,
+            )
+            .with_tool(descriptor.name.clone())
+            .with_target("vulnerability_scan", report.scan_id.clone())
+            .with_detail(format!(
+                "consultas={} hallazgos={}",
+                report.queried_count,
+                report.findings.len()
+            )),
+        )
+        .await?;
+    Ok(report)
+}
+
+/// Scan history, newest first. `limit` defaults to 50 (clamped by the store to 1..=200).
+#[tauri::command(rename_all = "snake_case")]
+pub async fn vuln_list_scans(
+    state: State<'_, AppState>,
+    limit: Option<u32>,
+) -> KatiaResult<Vec<ScanSummary>> {
+    store::list_scans(state.database.pool(), limit.unwrap_or(50)).await
+}
+
+/// Full report of one stored scan.
+#[tauri::command(rename_all = "snake_case")]
+pub async fn vuln_get_scan(
+    state: State<'_, AppState>,
+    scan_id: String,
+) -> KatiaResult<VulnScanReport> {
+    let id = validated_id(&scan_id)?;
+    store::get_scan(state.database.pool(), &id).await
+}
+
+/// Differences in findings between two stored scans.
+#[tauri::command(rename_all = "snake_case")]
+pub async fn vuln_compare_scans(
+    state: State<'_, AppState>,
+    base_scan_id: String,
+    other_scan_id: String,
+) -> KatiaResult<ScanComparison> {
+    let base = validated_id(&base_scan_id)?;
+    let other = validated_id(&other_scan_id)?;
+    store::compare(state.database.pool(), &base, &other).await
+}
+
+/// Markdown report of one stored scan (text for display or copy; nothing is opened or sent).
+#[tauri::command(rename_all = "snake_case")]
+pub async fn vuln_scan_markdown(
+    state: State<'_, AppState>,
+    scan_id: String,
+) -> KatiaResult<String> {
+    let id = validated_id(&scan_id)?;
+    let scan = store::get_scan(state.database.pool(), &id).await?;
+    Ok(report::to_markdown(&scan))
+}
+
+/// Scan identifiers are UUIDs generated by KATIA. Anything else is rejected before querying.
+fn validated_id(raw: &str) -> KatiaResult<String> {
+    uuid::Uuid::parse_str(raw)
+        .map(|id| id.to_string())
+        .map_err(|_| KatiaError::InvalidInput("identificador de análisis no válido".to_string()))
+}

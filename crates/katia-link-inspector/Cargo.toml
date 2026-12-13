@@ -1,0 +1,31 @@
+[package]
+name = "katia-link-inspector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "KATIA link and QR inspector: URL normalization, deterministic checks, QR reading, SSRF-safe redirect probe"
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net"] }
+tracing.workspace = true
+uuid.workspace = true
+katia-core = { path = "../katia-core" }
+katia-audit = { path = "../katia-audit" }
+katia-database = { path = "../katia-database" }
+url = "2.5.9"
+idna = "1.1.0"
+psl = "2.1.277"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp"] }
+rqrr = { version = "0.11.0", default-features = false }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+qrcode = { version = "0.15.0", default-features = false }
+tokio = { workspace = true, features = ["test-util", "macros", "rt"] }
