@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { ResultLayout } from '../../components/result/ResultLayout';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { Section } from '../../components/ui/Section';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import type { CheckPreview, ExposureReport } from '../../types/exposure';
 import { formatDateTime } from '../../utils/format';
@@ -37,7 +36,7 @@ export default function ExposurePage() {
         </p>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <CheckForm onPreview={setPreview} />
 
         <div className="flex flex-col gap-6">
@@ -50,10 +49,12 @@ export default function ExposurePage() {
           )}
           {report && <ReportView report={report} />}
           {!report && !preview && (
-            <Card>
-              <p className="text-sm text-muted">
-                Prepara una comprobación para ver la vista previa y el resultado aquí.
-              </p>
+            <Card title="Cómo usar esta sección" headingId="exposure-howto">
+              <ul className="list-disc space-y-2 pl-5 text-sm text-ink-soft">
+                <li>Para revisar exposición por correo o filtraciones de dominio, añade y autoriza un proveedor abajo.</li>
+                <li>Si solo quieres una comprobación rápida, usa la opción DNS del dominio: funciona sin proveedor.</li>
+                <li>Antes de enviar cualquier dato verás una vista previa y tendrás que confirmar.</li>
+              </ul>
             </Card>
           )}
         </div>
@@ -63,15 +64,6 @@ export default function ExposurePage() {
         <OwnershipSection onPreview={setPreview} />
         <ProvidersSection />
         <HistorySection onOpen={setReport} />
-        <Section title="Reglas de uso" headingId="exposure-rules" defaultOpen={false}>
-          <ul className="list-disc pl-5 text-sm text-ink-soft">
-            <li>KATIA nunca te pedirá contraseñas y no almacena credenciales.</li>
-            <li>
-              No se consultan bases de datos de credenciales robadas ni fuentes de origen ilícito.
-            </li>
-            <li>Antes de enviar cualquier dato verás una vista previa y podrás cancelar.</li>
-          </ul>
-        </Section>
       </div>
     </div>
   );

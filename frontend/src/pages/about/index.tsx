@@ -141,6 +141,41 @@ const LIMITATIONS: string[] = [
   'Redacción para proveedores de IA: es un filtro por patrones. No detecta nombres, direcciones postales ni datos personales en texto libre.',
 ];
 
+const RECOMMENDATIONS: { title: string; items: string[] }[] = [
+  {
+    title: 'Antes de hacer clic o abrir algo',
+    items: [
+      'Desconfía de la urgencia, los premios y los avisos que piden actuar ya.',
+      'No abras enlaces sospechosos: escribe la web oficial tú mismo en el navegador.',
+      'No abras adjuntos que no esperabas, aunque parezcan de alguien conocido.',
+    ],
+  },
+  {
+    title: 'Cuentas y datos personales',
+    items: [
+      'No compartas contraseñas, códigos ni datos bancarios por mensaje o llamada.',
+      'Activa la verificación en dos pasos en tus cuentas importantes.',
+      'Si sospechas de una filtración, cambia la contraseña y revisa accesos recientes.',
+    ],
+  },
+  {
+    title: 'Archivos y descargas',
+    items: [
+      'Descarga programas solo desde fuentes oficiales.',
+      'Si un archivo te sorprende o pide permisos raros, no lo ejecutes.',
+      'Antes de compartir una foto o documento, revisa y limpia sus metadatos.',
+    ],
+  },
+  {
+    title: 'Cómo interpretar KATIA',
+    items: [
+      '“Sin detecciones conocidas” no significa seguro: solo que no se encontró una señal conocida.',
+      'Las señales heurísticas son avisos orientativos, no pruebas definitivas.',
+      'Cuando tengas dudas, confirma por un canal oficial independiente.',
+    ],
+  },
+];
+
 function AboutSection({
   icon: Icon,
   title,
@@ -420,6 +455,26 @@ export default function AboutPage() {
             aplicación. Las claves de API se guardan en el almacén de secretos del sistema, nunca en
             la base de datos, los registros ni el frontend.
           </Faq>
+        </div>
+      </AboutSection>
+
+      <AboutSection
+        icon={Info}
+        title="Recomendaciones generales"
+        id="recomendaciones"
+        description="Consejos prácticos reunidos aquí para tenerlos a mano en cualquier momento."
+      >
+        <div className="grid gap-3 md:grid-cols-2">
+          {RECOMMENDATIONS.map((block) => (
+            <div key={block.title} className="rounded-lg border border-line bg-panel/70 p-3">
+              <p className="text-sm font-medium text-ink">{block.title}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-ink-soft">
+                {block.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </AboutSection>
 

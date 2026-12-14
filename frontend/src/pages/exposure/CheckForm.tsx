@@ -115,7 +115,10 @@ export function CheckForm({ onPreview }: { onPreview: (preview: CheckPreview) =>
               ))}
             </select>
             {usable.length === 0 && (
-              <p className="text-xs text-muted">No hay proveedores habilitados y autorizados.</p>
+              <p className="text-xs text-warning">
+                No hay proveedores configurados. Para consultar filtraciones necesitas añadir uno.
+                Mientras tanto, puedes usar “Dominio: configuración pública de correo (SPF, DMARC)”, que no necesita proveedor.
+              </p>
             )}
           </div>
         )}

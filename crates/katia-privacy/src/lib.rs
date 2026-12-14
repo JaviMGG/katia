@@ -44,7 +44,7 @@ pub use clean::{CleanCopy, CleanExportReport, build_clean_copy, compare};
 pub use inspector::{general_limitations, inspect};
 pub use model::{CleanPlan, FileFormat, FindingGroup, PrivacyFinding, PrivacyReport, RemovalItem};
 pub use output::write_new_copy;
-pub use store::PrivacyAnalysisSummary;
+pub use store::{PrivacyAnalysisSummary, PrivacyStoredAnalysis};
 pub use util::sha256_hex;
 
 /// Tool name of the inspection (also the `tool` field of its result).

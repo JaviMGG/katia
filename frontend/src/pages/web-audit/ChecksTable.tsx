@@ -17,46 +17,47 @@ const GROUPS: { status: CheckStatus; title: string; description: string; default
       status: 'warning',
       title: 'Avisos',
       description: 'Mejoras recomendadas.',
-      defaultOpen: false,
+      defaultOpen: true,
     },
     {
       status: 'pass',
       title: 'Correctos',
       description: 'Sin problemas detectados.',
-      defaultOpen: false,
+      defaultOpen: true,
     },
     {
       status: 'info',
       title: 'Informativos',
       description: 'Datos sin valoración.',
-      defaultOpen: false,
+      defaultOpen: true,
     },
     {
       status: 'error',
       title: 'No evaluables',
       description: '«No evaluable» significa que no se pudo comprobar, no que sea correcta.',
-      defaultOpen: false,
+      defaultOpen: true,
     },
   ];
 
-/** Checks grouped by status. Failures are open by default; the rest stay collapsed. */
+/** Checks grouped by status in a dashboard-like layout. */
 export function ChecksTable({ checks }: { checks: CheckResult[] }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="grid gap-3 xl:grid-cols-2">
       {GROUPS.map((group) => {
         const items = checks.filter((check) => check.status === group.status);
         if (items.length === 0) {
           return null;
         }
+        const scrollable = ['warning', 'pass', 'info'].includes(group.status) && items.length > 4;
         return (
           <Section
             key={group.status}
             title={group.title}
             description={group.description}
-            defaultOpen={group.defaultOpen}
+            collapsible={false}
             meta={String(items.length)}
           >
-            <ul className="flex flex-col gap-3">
+            <ul className={`flex flex-col gap-3 ${scrollable ? 'max-h-[26rem] overflow-y-auto pr-1' : ''}`}>
               {items.map((check) => (
                 <CheckItem key={check.id} check={check} />
               ))}

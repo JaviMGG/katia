@@ -36,8 +36,8 @@ export function RecordDetailsView({ record }: { record: LinkRecord }) {
 
 function UrlDetails({ view, redirect }: { view: UrlView; redirect: RedirectChain | null }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Section title="Estructura de la URL" headingId="link-structure-title" defaultOpen={false}>
+    <div className="grid gap-4 xl:grid-cols-2">
+      <Section title="Estructura de la URL" headingId="link-structure-title" collapsible={false}>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
           <Row label="Normalizada" value={view.url} mono />
           <Row
@@ -60,7 +60,7 @@ function UrlDetails({ view, redirect }: { view: UrlView; redirect: RedirectChain
         </dl>
       </Section>
 
-      <Section title="Redirecciones" headingId="link-redirects-title" defaultOpen={false}>
+      <Section title="Redirecciones" headingId="link-redirects-title" collapsible={false}>
         {redirect === null ? (
           <p className="text-sm text-muted">
             No se han seguido redirecciones: la consulta de red no estaba activada.

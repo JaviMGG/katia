@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { History } from 'lucide-react';
 import { useState } from 'react';
 
@@ -8,9 +8,11 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { DataList, type DataListItem } from '../../components/ui/DataList';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { listPrivacyAnalyses } from '../../services/privacy';
+import { ResultLayout } from '../../components/result/ResultLayout';
+import { getPrivacyAnalysis, listPrivacyAnalyses } from '../../services/privacy';
 import { formatDateTime } from '../../utils/format';
 import { FORMAT_LABELS } from './labels';
+import type { PrivacyStoredAnalysis } from '../../types/privacy';
 
 export const privacyHistoryKey = ['privacy', 'history'] as const;
 
@@ -19,9 +21,15 @@ const PREVIEW_COUNT = 5;
 /** Masked summaries of recent analyses. Findings and raw values are not stored, so not shown. */
 export function HistoryPanel() {
   const [showAll, setShowAll] = useState(false);
+  const [opened, setOpened] = useState<PrivacyStoredAnalysis | null>(null);
   const history = useQuery({
     queryKey: privacyHistoryKey,
     queryFn: () => listPrivacyAnalyses(20),
+  });
+
+  const open = useMutation({
+    mutationFn: (id: string) => getPrivacyAnalysis(id),
+    onSuccess: (analysis) => setOpened(analysis),
   });
 
   const items = history.data ?? [];
@@ -36,6 +44,14 @@ export function HistoryPanel() {
       <>
         {item.gps_present && <Badge tone="danger">GPS</Badge>}
         <VerdictBadge verdict={item.verdict} />
+        <Button
+          size="sm"
+          variant={opened?.id === item.id ? 'primary' : 'secondary'}
+          onClick={() => open.mutate(item.id)}
+          disabled={open.isPending && open.variables === item.id}
+        >
+          {open.isPending && open.variables === item.id ? 'Abriendo…' : 'Abrir'}
+        </Button>
       </>
     ),
   }));
@@ -44,7 +60,7 @@ export function HistoryPanel() {
     <Card
       title="Análisis recientes"
       headingId="privacy-history"
-      description="Resúmenes guardados, con valores ocultos."
+      description="Puedes abrir un análisis guardado. Solo se conserva el resumen enmascarado, no los valores originales."
     >
       {history.isError ? (
         <p role="alert" className="text-sm text-danger">
@@ -58,6 +74,22 @@ export function HistoryPanel() {
               <Button size="sm" variant="ghost" onClick={() => setShowAll((value) => !value)}>
                 {showAll ? 'Ver menos' : `Ver más (${items.length - PREVIEW_COUNT})`}
               </Button>
+            </div>
+          )}
+          {open.isError && (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              No se pudo abrir el análisis guardado.
+            </p>
+          )}
+          {opened && (
+            <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+              <p className="text-sm font-medium text-ink">
+                Análisis guardado: {opened.file_name}
+              </p>
+              <p className="text-xs text-muted">
+                Este resultado se muestra desde el historial guardado. Los valores sensibles no se guardan en bruto.
+              </p>
+              <ResultLayout result={opened.result} />
             </div>
           )}
         </>

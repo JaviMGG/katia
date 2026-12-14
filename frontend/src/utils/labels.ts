@@ -5,7 +5,7 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
   malicious_confirmed: 'Malicioso confirmado por fuente',
   suspicious_heuristic: 'Sospechoso por heurística',
   no_known_detections: 'Sin detecciones conocidas',
-  not_analyzed: 'No analizado',
+  not_analyzed: 'Sin analizar',
   unknown: 'Resultado desconocido',
 };
 
@@ -14,7 +14,7 @@ export const VERDICT_SHORT_LABELS: Record<Verdict, string> = {
   malicious_confirmed: 'Malicioso',
   suspicious_heuristic: 'Sospechoso',
   no_known_detections: 'Sin detecciones',
-  not_analyzed: 'No analizado',
+  not_analyzed: 'Sin analizar',
   unknown: 'Desconocido',
 };
 
@@ -23,7 +23,7 @@ export const VERDICT_EXPLANATIONS: Record<Verdict, string> = {
   suspicious_heuristic: 'Señales deterministas sugieren riesgo. No está confirmado.',
   no_known_detections:
     'No hay detecciones conocidas. Esto no equivale a que sea seguro: la ausencia de indicadores no garantiza legitimidad.',
-  not_analyzed: 'La comprobación no se ha ejecutado.',
+  not_analyzed: 'Todavía no se ha realizado ningún análisis sobre este elemento.',
   unknown: 'No se puede determinar el resultado con los datos disponibles.',
 };
 

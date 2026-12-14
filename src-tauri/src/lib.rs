@@ -126,6 +126,7 @@ pub fn run() -> tauri::Result<()> {
             commands::privacy::privacy_analyze,
             commands::privacy::privacy_export_clean,
             commands::privacy::privacy_list_analyses,
+            commands::privacy::privacy_get_analysis,
             // threat intelligence
             commands::threat::threat_classify,
             commands::threat::threat_lookup,

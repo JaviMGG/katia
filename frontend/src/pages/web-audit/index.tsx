@@ -84,14 +84,27 @@ export default function WebAuditPage() {
         </p>
       )}
 
-      <AuthorizationPanel domains={domains} onChanged={reloadAll} />
-      <AuditPanel domains={domains} onReport={setReport} onFinished={reloadAudits} />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <AuthorizationPanel domains={domains} onChanged={reloadAll} />
+        <AuditPanel domains={domains} onReport={setReport} onFinished={reloadAudits} />
+      </div>
 
       {report && (
         <section aria-label="Resultado de la auditoría" className="flex flex-col gap-4">
-          <p className="text-sm text-muted">
-            Dominio auditado: <span className="font-mono text-ink">{report.domain}</span>
-          </p>
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+            <div className="rounded-lg border border-line bg-panel/80 p-4">
+              <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Dominio auditado</p>
+              <p className="mt-2 font-mono text-sm text-ink">{report.domain}</p>
+              <p className="mt-2 text-sm text-ink-soft">
+                Revisa el resultado, los puntos a corregir y el detalle técnico en esta misma vista.
+              </p>
+            </div>
+            <div className="rounded-lg border border-line bg-panel/80 p-4">
+              <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Comprobaciones</p>
+              <p className="mt-2 text-2xl font-semibold text-ink">{report.checks.length}</p>
+              <p className="mt-1 text-sm text-muted">checks evaluados en esta auditoría</p>
+            </div>
+          </div>
           <ResultLayout result={report.result} />
           <ChecksTable key={report.audit_id} checks={report.checks} />
         </section>

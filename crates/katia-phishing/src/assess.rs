@@ -84,36 +84,33 @@ pub struct RecommendationContext<'a> {
 /// Recommendations for the user. Always includes the reminder that the analysis is heuristic.
 pub fn recommendations(context: &RecommendationContext<'_>) -> Vec<String> {
     let mut out = vec![
-        "Este resultado es heurístico y orientativo. No lo uses como prueba de que el mensaje es legítimo ni de que es fraude.".to_string(),
+        "Este resultado es orientativo. Usa estas señales como ayuda para decidir, no como prueba definitiva.".to_string(),
     ];
     if context.has_links {
-        out.push("No abras los enlaces del mensaje. Para comprobar un servicio, escribe tú mismo su dirección oficial o usa su aplicación.".to_string());
+        out.push("No abras los enlaces del mensaje. Si necesitas entrar, escribe tú mismo la web oficial en el navegador.".to_string());
     }
     if context.categories.contains(&Category::Credentials) {
         out.push(
-            "No facilites contraseñas, códigos ni datos bancarios a través de este mensaje."
-                .to_string(),
+            "No compartas contraseñas, códigos ni datos bancarios por este mensaje.".to_string(),
         );
     }
     if context.categories.contains(&Category::Payment) {
-        out.push(
-            "No hagas pagos, transferencias ni compres tarjetas regalo solicitadas por mensaje."
-                .to_string(),
-        );
+        out.push("No hagas pagos ni compres tarjetas regalo por una petición recibida por mensaje.".to_string());
     }
     if context.has_risky_attachment {
-        out.push("No abras ningún adjunto. Si ya lo has descargado, no lo ejecutes y consulta con alguien de soporte técnico.".to_string());
+        out.push("No abras el adjunto. Si ya lo descargaste, no lo ejecutes y pide ayuda antes de seguir.".to_string());
     }
     if context.sender_mismatch {
-        out.push("Revisa la dirección de respuesta antes de contestar y no sigas instrucciones que cambien el destinatario.".to_string());
+        out.push("Comprueba quién lo envía y a qué dirección responde antes de contestar.".to_string());
+    }
+    if context.categories.contains(&Category::FraudNarrative) {
+        out.push("Si dice ser de un banco, empresa o servicio conocido, confirma el aviso por su web o teléfono oficial.".to_string());
     }
     if context.suspicious {
-        out.push("Contacta con la entidad o servicio supuestamente remitente por un canal oficial que ya conozcas, no con los datos del mensaje.".to_string());
-        out.push("Si ya has facilitado datos o pagado, cambia las contraseñas afectadas, avisa a tu banco y, en España, notifícalo a INCIBE (línea 017).".to_string());
+        out.push("Si algo te da prisa o te presiona, párate y compruébalo por otro canal antes de actuar.".to_string());
+    } else {
+        out.push("Aunque no haya señales claras, desconfía si te piden datos, dinero o urgencia.".to_string());
     }
-    out.push(
-        "Notifica el mensaje a tu proveedor de correo o de SMS como spam o phishing.".to_string(),
-    );
     out
 }
 

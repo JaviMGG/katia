@@ -24,6 +24,20 @@ pub struct PrivacyAnalysisSummary {
     pub created_at: DateTime<Utc>,
 }
 
+/// Stored analysis loaded from history (masked result only; raw findings are never persisted).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PrivacyStoredAnalysis {
+    pub id: String,
+    pub file_name: String,
+    pub format: String,
+    pub verdict: Verdict,
+    pub risk: RiskLevel,
+    pub findings_count: i64,
+    pub gps_present: bool,
+    pub created_at: DateTime<Utc>,
+    pub result: katia_core::result::AnalysisResult,
+}
+
 fn to_db(value: DateTime<Utc>) -> String {
     value.to_rfc3339_opts(SecondsFormat::Millis, true)
 }
@@ -142,6 +156,39 @@ pub async fn list_recent(
             })
         })
         .collect()
+}
+
+/// Loads one stored analysis by id.
+pub async fn get_analysis(pool: &SqlitePool, id: &str) -> KatiaResult<PrivacyStoredAnalysis> {
+    let row = sqlx::query(
+        "SELECT id, file_name, format, verdict, risk, findings_count, gps_present, result_json, created_at \
+         FROM privacy_analysis WHERE id = ?1",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await
+    .map_err(storage("leer análisis de privacidad"))?
+    .ok_or_else(|| KatiaError::NotFound("análisis de privacidad no encontrado".into()))?;
+
+    let verdict: String = row.try_get("verdict").map_err(read_error)?;
+    let risk: String = row.try_get("risk").map_err(read_error)?;
+    let created: String = row.try_get("created_at").map_err(read_error)?;
+    let gps: i64 = row.try_get("gps_present").map_err(read_error)?;
+    let result_json: String = row.try_get("result_json").map_err(read_error)?;
+    let result = serde_json::from_str(&result_json)
+        .map_err(|_| KatiaError::Storage("resultado de privacidad almacenado no válido".into()))?;
+
+    Ok(PrivacyStoredAnalysis {
+        id: row.try_get("id").map_err(read_error)?,
+        file_name: row.try_get("file_name").map_err(read_error)?,
+        format: row.try_get("format").map_err(read_error)?,
+        verdict: from_snake(&verdict)?,
+        risk: from_snake(&risk)?,
+        findings_count: row.try_get("findings_count").map_err(read_error)?,
+        gps_present: gps != 0,
+        created_at: from_db(&created)?,
+        result,
+    })
 }
 
 #[cfg(test)]

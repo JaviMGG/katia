@@ -5,7 +5,12 @@
 import { invoke } from '@tauri-apps/api/core';
 
 import type { KatiaErrorPayload } from '../types/app';
-import type { CleanExportReport, PrivacyAnalysis, PrivacyAnalysisSummary } from '../types/privacy';
+import type {
+  CleanExportReport,
+  PrivacyAnalysis,
+  PrivacyAnalysisSummary,
+  PrivacyStoredAnalysis,
+} from '../types/privacy';
 import { KatiaCommandError } from './tauri';
 
 function isErrorPayload(value: unknown): value is KatiaErrorPayload {
@@ -47,4 +52,9 @@ export function exportCleanCopy(token: string, expectedSha256: string): Promise<
 /** Most recent analyses, newest first. */
 export function listPrivacyAnalyses(limit?: number): Promise<PrivacyAnalysisSummary[]> {
   return callPrivacy<PrivacyAnalysisSummary[]>('privacy_list_analyses', { limit });
+}
+
+/** Loads one stored analysis (masked). */
+export function getPrivacyAnalysis(id: string): Promise<PrivacyStoredAnalysis> {
+  return callPrivacy<PrivacyStoredAnalysis>('privacy_get_analysis', { id });
 }

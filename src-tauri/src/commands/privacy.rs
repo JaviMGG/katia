@@ -17,8 +17,8 @@ use katia_database::executions::{self, ExecutionStatus, ToolExecution};
 use katia_database::history::{self, HistoryEntry};
 use katia_privacy::{
     CLEAN_TOOL, CleanCopy, CleanExportReport, INSPECT_TOOL, PrivacyAnalysis,
-    PrivacyAnalysisSummary, PrivacyReport, build_clean_copy, compare, inspect, sha256_hex, store,
-    write_new_copy,
+    PrivacyAnalysisSummary, PrivacyReport, PrivacyStoredAnalysis, build_clean_copy, compare,
+    inspect, sha256_hex, store, write_new_copy,
 };
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
@@ -181,6 +181,15 @@ pub async fn privacy_list_analyses(
     limit: Option<u32>,
 ) -> KatiaResult<Vec<PrivacyAnalysisSummary>> {
     store::list_recent(state.database.pool(), limit.unwrap_or(50)).await
+}
+
+/// One stored privacy analysis (masked result only).
+#[tauri::command]
+pub async fn privacy_get_analysis(
+    state: State<'_, AppState>,
+    id: String,
+) -> KatiaResult<PrivacyStoredAnalysis> {
+    store::get_analysis(state.database.pool(), &id).await
 }
 
 fn descriptor(name: &str) -> KatiaResult<ToolDescriptor> {

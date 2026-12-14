@@ -21,7 +21,7 @@ export function HistoryPanel({
     <Section
       title="Auditorías anteriores"
       headingId="web-history"
-      defaultOpen={false}
+      collapsible={false}
       meta={String(audits.length)}
     >
       {audits.length === 0 ? (
@@ -43,11 +43,11 @@ export function HistoryPanel({
                 <RiskBadge risk={audit.risk} />
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   disabled={busy}
                   onClick={() => onOpen(audit.audit_id)}
                 >
-                  Ver informe de {audit.domain}, {formatDateTime(audit.checked_at)}
+                  Abrir informe
                 </Button>
               </>
             ),

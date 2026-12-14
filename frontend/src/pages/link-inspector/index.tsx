@@ -25,8 +25,10 @@ export default function LinkInspectorPage() {
 
       {selected && (
         <section aria-label="Resultado seleccionado" className="flex flex-col gap-5">
-          <ResultLayout result={selected.result} />
-          <RecordDetailsView record={selected} />
+          <ResultLayout
+            result={selected.result}
+            afterSummary={<RecordDetailsView record={selected} />}
+          />
         </section>
       )}
 

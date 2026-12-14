@@ -93,3 +93,16 @@ export interface PrivacyAnalysisSummary {
   gps_present: boolean;
   created_at: string;
 }
+
+/** Stored analysis loaded from history (masked only). */
+export interface PrivacyStoredAnalysis {
+  id: string;
+  file_name: string;
+  format: string;
+  verdict: Verdict;
+  risk: RiskLevel;
+  findings_count: number;
+  gps_present: boolean;
+  created_at: string;
+  result: AnalysisResult;
+}

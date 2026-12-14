@@ -12,15 +12,26 @@ import { ConfidenceBadge, RiskBadge, VerdictBadge } from './VerdictBadge';
 /**
  * Common result structure used by every tool, in reading order:
  * 1. Verdict, risk and analysis date, then Resumen and Nivel de riesgo.
- * 2. Indicadores and Recomendaciones (always visible).
- * 3. Evidencias, Fuentes and Limitaciones (collapsed by default).
+ * 2. (optional) extra content from the tool.
+ * 3. Indicadores.
+ * 4. Evidencias, Fuentes and Limitaciones.
  */
 export function ResultLayout({
   result,
   headerActions,
+  afterSummary,
+  children,
+  showRecommendations = false,
+  footerCollapsible = true,
+  showFooter = true,
 }: {
   result: AnalysisResult;
   headerActions?: ReactNode;
+  afterSummary?: ReactNode;
+  children?: ReactNode;
+  showRecommendations?: boolean;
+  footerCollapsible?: boolean;
+  showFooter?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -48,6 +59,8 @@ export function ResultLayout({
         </Card>
       </div>
 
+      {afterSummary}
+
       <Card
         title="Indicadores"
         headingId="result-indicators"
@@ -68,36 +81,45 @@ export function ResultLayout({
         )}
       </Card>
 
-      <Card title="Recomendaciones" headingId="result-recommendations">
-        <BulletList items={result.recommendations} emptyText="Sin recomendaciones." />
-      </Card>
+      {showRecommendations && (
+        <Card title="Recomendaciones" headingId="result-recommendations">
+          <BulletList items={result.recommendations} emptyText="Sin recomendaciones." />
+        </Card>
+      )}
 
-      <div className="flex flex-col gap-2">
-        <Section
-          title="Evidencias"
-          headingId="result-evidence"
-          defaultOpen={false}
-          meta={String(result.evidence.length)}
-        >
-          <EvidenceList items={result.evidence} emptyText="No hay evidencias registradas." />
-        </Section>
-        <Section
-          title="Fuentes"
-          headingId="result-sources"
-          defaultOpen={false}
-          meta={String(result.sources.length)}
-        >
-          <SourceList sources={result.sources} />
-        </Section>
-        <Section
-          title="Limitaciones"
-          headingId="result-limitations"
-          defaultOpen={false}
-          meta={String(result.limitations.length)}
-        >
-          <BulletList items={result.limitations} emptyText="Sin limitaciones declaradas." />
-        </Section>
-      </div>
+      {children}
+
+      {showFooter && (
+        <div className="flex flex-col gap-2">
+          <Section
+            title="Evidencias"
+            headingId="result-evidence"
+            defaultOpen={!footerCollapsible}
+            collapsible={footerCollapsible}
+            meta={String(result.evidence.length)}
+          >
+            <EvidenceList items={result.evidence} emptyText="No hay evidencias registradas." />
+          </Section>
+          <Section
+            title="Fuentes"
+            headingId="result-sources"
+            defaultOpen={!footerCollapsible}
+            collapsible={footerCollapsible}
+            meta={String(result.sources.length)}
+          >
+            <SourceList sources={result.sources} />
+          </Section>
+          <Section
+            title="Limitaciones"
+            headingId="result-limitations"
+            defaultOpen={!footerCollapsible}
+            collapsible={footerCollapsible}
+            meta={String(result.limitations.length)}
+          >
+            <BulletList items={result.limitations} emptyText="Sin limitaciones declaradas." />
+          </Section>
+        </div>
+      )}
     </div>
   );
 }
