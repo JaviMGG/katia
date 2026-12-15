@@ -31,8 +31,6 @@ const AUDIT_BUDGET: Duration = Duration::from_secs(120);
 #[derive(Debug, Clone)]
 pub struct AuditRequest {
     pub domain: String,
-    /// The user confirmed, for this run, control or authorization of the domain.
-    pub confirmed: bool,
     pub offline_mode: bool,
 }
 
@@ -44,21 +42,15 @@ struct WebProbe {
     security_txt: Result<Exchange, String>,
 }
 
-/// Records the user's authorization for `domain` after an explicit confirmation.
+/// Records the user's authorization for `domain`.
 ///
 /// The domain is normalized and stored with the confirmation timestamp and the statement version.
 pub async fn authorize_domain<A: AuditSink>(
     pool: &SqlitePool,
     audit: &A,
     domain: &str,
-    confirmed: bool,
 ) -> KatiaResult<AuthorizedDomain> {
     let domain = normalize_domain(domain)?;
-    if !confirmed {
-        return Err(KatiaError::ConfirmationRequired(
-            "confirma que controlas el dominio o tienes autorización para auditarlo".into(),
-        ));
-    }
     let stored = store::authorize_domain(pool, &domain, AUTHORIZATION_VERSION, Utc::now()).await?;
     record_outcome(
         audit,
@@ -92,11 +84,7 @@ pub async fn run_audit<A: AuditSink>(
 ) -> KatiaResult<WebAuditReport> {
     let domain = normalize_domain(&request.domain)?;
     let descriptor = descriptor();
-    if let Err(error) = authorize(
-        &descriptor,
-        &PermissionSet::interactive_user(),
-        request.confirmed,
-    ) {
+    if let Err(error) = authorize(&descriptor, &PermissionSet::interactive_user(), true) {
         record_outcome(audit, "web_audit.denied", AuditOutcome::Denied, &domain).await?;
         return Err(error);
     }
@@ -549,10 +537,9 @@ mod tests {
 }
 
 /// Live audit against a domain the operator names in `KATIA_WEB_AUDIT_TEST_DOMAIN`.
-/// Ignored by default: it makes real network requests to that domain. Run with
-/// `cargo test -p katia-web-audit -- --ignored` only for a domain you are authorized to audit.
+/// Ignored by default: it makes real network requests to that domain.
 #[tokio::test]
-#[ignore = "requiere red y KATIA_WEB_AUDIT_TEST_DOMAIN de un dominio autorizado"]
+#[ignore = "requiere red y KATIA_WEB_AUDIT_TEST_DOMAIN"]
 async fn live_audit_of_authorized_domain() {
     let Ok(domain) = std::env::var("KATIA_WEB_AUDIT_TEST_DOMAIN") else {
         return;
@@ -562,7 +549,7 @@ async fn live_audit_of_authorized_domain() {
         .await
         .expect("base de datos");
     let sink = katia_database::audit::SqliteAuditSink::new(db.pool().clone());
-    authorize_domain(db.pool(), &sink, &domain, true)
+    authorize_domain(db.pool(), &sink, &domain)
         .await
         .expect("autoriza");
     let report = run_audit(
@@ -570,7 +557,6 @@ async fn live_audit_of_authorized_domain() {
         &sink,
         AuditRequest {
             domain: domain.clone(),
-            confirmed: true,
             offline_mode: false,
         },
     )

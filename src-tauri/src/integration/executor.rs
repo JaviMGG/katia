@@ -142,9 +142,8 @@ async fn dispatch(app: &AppHandle, name: &str, arguments: &Value) -> KatiaResult
             )
         }
         "web_audit" => {
-            // The descriptor requires confirmation; the orchestrator enforced it before this point.
             let a: DomainArgs = parse(arguments)?;
-            to_value(web::web_run_audit(state_of(app)?, a.domain, true).await?)
+            to_value(web::web_run_audit(state_of(app)?, a.domain).await?)
         }
         "vulnerability_scan" => {
             let a: GrantTokenArgs = parse(arguments)?;

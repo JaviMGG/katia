@@ -278,38 +278,22 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn run_audit_refuses_without_confirmation_authorization_or_with_offline_mode() {
+    async fn run_audit_refuses_when_not_listed_offline_or_invalid() {
         let (_dir, db) = database().await;
         let sink = SqliteAuditSink::new(db.pool().clone());
-
-        let no_confirm = run_audit(
-            db.pool(),
-            &sink,
-            AuditRequest {
-                domain: "example.com".into(),
-                confirmed: false,
-                offline_mode: false,
-            },
-        )
-        .await;
-        assert!(matches!(
-            no_confirm,
-            Err(KatiaError::ConfirmationRequired(_))
-        ));
 
         let not_listed = run_audit(
             db.pool(),
             &sink,
             AuditRequest {
                 domain: "example.com".into(),
-                confirmed: true,
                 offline_mode: false,
             },
         )
         .await;
         assert!(matches!(not_listed, Err(KatiaError::PermissionDenied(_))));
 
-        crate::service::authorize_domain(db.pool(), &sink, "example.com", true)
+        crate::service::authorize_domain(db.pool(), &sink, "example.com")
             .await
             .expect("autoriza");
         let offline = run_audit(
@@ -317,7 +301,6 @@ mod tests {
             &sink,
             AuditRequest {
                 domain: "example.com".into(),
-                confirmed: true,
                 offline_mode: true,
             },
         )
@@ -329,7 +312,6 @@ mod tests {
             &sink,
             AuditRequest {
                 domain: "http://example.com".into(),
-                confirmed: true,
                 offline_mode: false,
             },
         )

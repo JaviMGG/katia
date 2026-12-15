@@ -32,6 +32,11 @@ impl AppState {
     pub async fn initialize(db_path: &Path) -> KatiaResult<Self> {
         let database = Database::open(db_path).await?;
         let settings = katia_database::settings::load(database.pool()).await?;
+        if let Err(error) =
+            katia_malware_analysis::store::ensure_default_rule_set(database.pool()).await
+        {
+            tracing::warn!(?error, "no se pudo instalar el conjunto YARA por defecto");
+        }
         Ok(Self {
             audit: SqliteAuditSink::new(database.pool().clone()),
             database,

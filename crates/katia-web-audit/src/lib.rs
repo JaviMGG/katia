@@ -1,8 +1,6 @@
 //! KATIA Web Security Auditor (`katia-web-audit`).
 //!
-//! Passive, low-impact checks of a domain the user has confirmed they control or are authorized
-//! to audit. Scope and limits:
-//! - Authorization: an active entry in `authorized_domains` (store) and a confirmation per run.
+//! Passive, low-impact checks of a domain in the authorized list.
 //! - Network: one `GET` per resource (`http://` root, `https://` root with same-host redirects,
 //!   `/.well-known/security.txt`) plus one TLS handshake. No crawling, no payloads, no probing.
 //! - SSRF guard in [`egress`]: non-public destinations are refused, DNS is validated before connecting.
@@ -47,6 +45,6 @@ pub fn descriptor() -> ToolDescriptor {
         permissions: vec![Permission::NetworkRead],
         needs_internet: true,
         modifies_data: true,
-        requires_confirmation: true,
+        requires_confirmation: false,
     }
 }

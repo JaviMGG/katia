@@ -17,10 +17,6 @@ export const CHECK_STATUS_TONES: Record<CheckStatus, BadgeTone> = {
   error: 'neutral',
 };
 
-/** Text shown before the first audit of a domain. The user must accept it explicitly. */
-export const AUTHORIZATION_STATEMENT =
-  'Confirmo que controlo este dominio o que tengo autorización expresa de su titular para auditar su configuración pública de seguridad. Entiendo que KATIA solo realiza comprobaciones pasivas y de bajo impacto.';
-
 /** Trims, lowercases and removes a trailing dot. The backend applies the authoritative rules. */
 export function normalizeDomainInput(value: string): string {
   return value.trim().toLowerCase().replace(/\.$/, '');

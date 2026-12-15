@@ -7,7 +7,7 @@ import { webApi } from '../../services/web';
 import { errorMessage } from './errors';
 import type { AuthorizedDomain, WebAuditReport } from '../../types/web';
 
-/** Runs a passive audit of one authorized domain. Each run requires its own confirmation. */
+/** Runs a passive audit of one authorized domain. */
 export function AuditPanel({
   domains,
   onReport,
@@ -18,7 +18,6 @@ export function AuditPanel({
   onFinished: () => Promise<void>;
 }) {
   const [selected, setSelected] = useState('');
-  const [confirmed, setConfirmed] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const target = domains.some((item) => item.domain === selected)
@@ -29,8 +28,7 @@ export function AuditPanel({
     setRunning(true);
     setError(null);
     try {
-      const report = await webApi.runAudit(target, true);
-      setConfirmed(false);
+      const report = await webApi.runAudit(target);
       onReport(report);
       await onFinished();
     } catch (cause) {
@@ -54,7 +52,7 @@ export function AuditPanel({
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
-            if (confirmed && target) {
+            if (target) {
               void run();
             }
           }}
@@ -76,19 +74,8 @@ export function AuditPanel({
               ))}
             </select>
           </div>
-          <label className="flex items-start gap-2 text-xs text-ink-soft">
-            <input
-              type="checkbox"
-              className="mt-0.5"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            <span>
-              Confirmo que sigo teniendo autorización para auditar {target} en este momento.
-            </span>
-          </label>
           <div>
-            <Button type="submit" variant="primary" disabled={running || !confirmed || !target}>
+            <Button type="submit" variant="primary" disabled={running || !target}>
               <Globe size={16} aria-hidden="true" />
               {running ? 'Auditando…' : 'Ejecutar auditoría pasiva'}
             </Button>

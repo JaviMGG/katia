@@ -10,9 +10,9 @@ import type { AuditSummary, AuthorizedDomain, WebAuditReport } from '../types/we
  */
 export interface WebCommandMap {
   web_list_authorized_domains: { args: undefined; result: AuthorizedDomain[] };
-  web_authorize_domain: { args: { domain: string; confirmed: boolean }; result: AuthorizedDomain };
+  web_authorize_domain: { args: { domain: string }; result: AuthorizedDomain };
   web_revoke_domain: { args: { domain: string }; result: boolean };
-  web_run_audit: { args: { domain: string; confirmed: boolean }; result: WebAuditReport };
+  web_run_audit: { args: { domain: string }; result: WebAuditReport };
   web_list_audits: { args: { limit?: number } | undefined; result: AuditSummary[] };
   web_get_audit: { args: { id: string }; result: WebAuditReport };
 }
@@ -46,11 +46,9 @@ export async function webCommand<K extends keyof WebCommandMap>(
 
 export const webApi = {
   listAuthorizedDomains: () => webCommand('web_list_authorized_domains'),
-  authorizeDomain: (domain: string, confirmed: boolean) =>
-    webCommand('web_authorize_domain', { domain, confirmed }),
+  authorizeDomain: (domain: string) => webCommand('web_authorize_domain', { domain }),
   revokeDomain: (domain: string) => webCommand('web_revoke_domain', { domain }),
-  runAudit: (domain: string, confirmed: boolean) =>
-    webCommand('web_run_audit', { domain, confirmed }),
+  runAudit: (domain: string) => webCommand('web_run_audit', { domain }),
   listAudits: (limit?: number) =>
     webCommand('web_list_audits', limit === undefined ? undefined : { limit }),
   getAudit: (id: string) => webCommand('web_get_audit', { id }),

@@ -9,10 +9,10 @@ import { Section } from '../../components/ui/Section';
 import { formatDateTime } from '../../utils/format';
 import { webApi } from '../../services/web';
 import { errorMessage } from './errors';
-import { AUTHORIZATION_STATEMENT, isPlausibleDomain, normalizeDomainInput } from './labels';
+import { isPlausibleDomain, normalizeDomainInput } from './labels';
 import type { AuthorizedDomain } from '../../types/web';
 
-/** Lists authorized domains and lets the user add (with explicit confirmation) or revoke them. */
+/** Lists authorized domains and lets the user add or revoke them. */
 export function AuthorizationPanel({
   domains,
   onChanged,
@@ -21,7 +21,6 @@ export function AuthorizationPanel({
   onChanged: () => Promise<void>;
 }) {
   const [domain, setDomain] = useState('');
-  const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const normalized = normalizeDomainInput(domain);
@@ -31,9 +30,8 @@ export function AuthorizationPanel({
     setBusy(true);
     setError(null);
     try {
-      await webApi.authorizeDomain(normalized, confirmed);
+      await webApi.authorizeDomain(normalized);
       setDomain('');
-      setConfirmed(false);
       await onChanged();
     } catch (cause) {
       setError(errorMessage(cause));
@@ -60,7 +58,7 @@ export function AuthorizationPanel({
       title="1. Autoriza un dominio"
       headingId="web-authorization"
       collapsible={false}
-      description="Solo se auditan dominios que confirmes como propios o con autorización expresa."
+      description="Añade dominios que quieras auditar."
     >
       <div className="flex flex-col gap-4">
         <div className="rounded-md bg-surface/60 p-3 text-sm text-ink-soft">
@@ -76,39 +74,30 @@ export function AuthorizationPanel({
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!invalid && normalized && confirmed) {
+            if (!invalid && normalized) {
               void authorize();
             }
           }}
         >
-          <Input
-            label="Dominio"
-            placeholder="ejemplo.com"
-            value={domain}
-            onChange={(event) => setDomain(event.target.value)}
-            hint="Solo el nombre de dominio, sin https:// ni rutas."
-            error={invalid ? 'Formato de dominio no válido.' : undefined}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <label className="flex items-start gap-2 text-xs text-ink-soft">
-            <input
-              type="checkbox"
-              className="mt-0.5"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            <span>{AUTHORIZATION_STATEMENT}</span>
-          </label>
-          <div>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={busy || invalid || !normalized || !confirmed}
-            >
-              <ShieldCheck size={16} aria-hidden="true" />
-              Autorizar dominio
-            </Button>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Input
+                label="Dominio"
+                placeholder="ejemplo.com"
+                value={domain}
+                onChange={(event) => setDomain(event.target.value)}
+                hint="Solo el nombre de dominio, sin https:// ni rutas."
+                error={invalid ? 'Formato de dominio no válido.' : undefined}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+            <div className="self-end">
+              <Button type="submit" variant="primary" disabled={busy || invalid || !normalized}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                Añadir
+              </Button>
+            </div>
           </div>
         </form>
 
@@ -120,16 +109,16 @@ export function AuthorizationPanel({
 
         {domains.length === 0 ? (
           <EmptyState
-            title="Sin dominios autorizados"
-            description="Añade un dominio y confirma la autorización para poder auditarlo."
+            title="Sin dominios"
+            description="Añade un dominio para poder auditarlo."
           />
         ) : (
           <DataList
-            label="Dominios autorizados"
+            label="Dominios"
             items={domains.map((item) => ({
               id: item.domain,
               title: item.domain,
-              subtitle: `Confirmado el ${formatDateTime(item.confirmed_at)} · versión ${item.confirmation_version}`,
+              subtitle: `Añadido el ${formatDateTime(item.confirmed_at)}`,
               trailing: (
                 <Button
                   size="sm"
@@ -137,7 +126,7 @@ export function AuthorizationPanel({
                   disabled={busy}
                   onClick={() => void revoke(item.domain)}
                 >
-                  Revocar autorización de {item.domain}
+                  Quitar
                 </Button>
               ),
             }))}

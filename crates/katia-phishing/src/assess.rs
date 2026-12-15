@@ -95,13 +95,18 @@ pub fn recommendations(context: &RecommendationContext<'_>) -> Vec<String> {
         );
     }
     if context.categories.contains(&Category::Payment) {
-        out.push("No hagas pagos ni compres tarjetas regalo por una petición recibida por mensaje.".to_string());
+        out.push(
+            "No hagas pagos ni compres tarjetas regalo por una petición recibida por mensaje."
+                .to_string(),
+        );
     }
     if context.has_risky_attachment {
         out.push("No abras el adjunto. Si ya lo descargaste, no lo ejecutes y pide ayuda antes de seguir.".to_string());
     }
     if context.sender_mismatch {
-        out.push("Comprueba quién lo envía y a qué dirección responde antes de contestar.".to_string());
+        out.push(
+            "Comprueba quién lo envía y a qué dirección responde antes de contestar.".to_string(),
+        );
     }
     if context.categories.contains(&Category::FraudNarrative) {
         out.push("Si dice ser de un banco, empresa o servicio conocido, confirma el aviso por su web o teléfono oficial.".to_string());
@@ -109,7 +114,10 @@ pub fn recommendations(context: &RecommendationContext<'_>) -> Vec<String> {
     if context.suspicious {
         out.push("Si algo te da prisa o te presiona, párate y compruébalo por otro canal antes de actuar.".to_string());
     } else {
-        out.push("Aunque no haya señales claras, desconfía si te piden datos, dinero o urgencia.".to_string());
+        out.push(
+            "Aunque no haya señales claras, desconfía si te piden datos, dinero o urgencia."
+                .to_string(),
+        );
     }
     out
 }
